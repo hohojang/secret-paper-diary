@@ -655,6 +655,7 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   .toast { bottom: calc(var(--tab-h) + 16px + env(safe-area-inset-bottom)); }
   .cal-full .cal-day { min-height: 50px; }
   .modal-card { padding: 18px 16px 14px; }
+  .settings-credit { display: flex; margin: 8px auto 2px; max-width: 210px; font-size: 12px; opacity: .8; }
 }
 
 @media (min-width: 960px) {
@@ -665,6 +666,25 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 
+/* ───────── 만든이 표기 (made by 박장호) ───────── */
+.maker-credit {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 22px auto 0; max-width: 236px;
+  font-family: var(--serif); font-size: 12px; font-weight: 700;
+  letter-spacing: .16em; line-height: 1.3; white-space: nowrap;
+  color: var(--accent); opacity: .86;
+  -webkit-user-select: none; user-select: none;
+}
+.maker-credit::before, .maker-credit::after {
+  content: ''; flex: 1 1 10px; min-width: 10px; height: 1px;
+  background: linear-gradient(to right, transparent, currentColor);
+  opacity: .42;
+}
+.maker-credit::after { background: linear-gradient(to left, transparent, currentColor); }
+.lock-credit { margin-top: 26px; }
+.side-credit { margin: 2px auto 0; max-width: 210px; font-size: 11.5px; opacity: .78; }
+.settings-credit { display: none; }
+
 /* ───────── 인쇄 ───────── */
 #printArea { display: none; }
 @media print {
@@ -672,6 +692,7 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   html, body { background: #fff !important; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body > *:not(#printArea) { display: none !important; }
+  .maker-credit { display: none !important; }
   #printArea { display: block !important; color: #1f1a14; font-family: var(--serif); }
   .print-entry { padding: 0 0 14mm; page-break-after: always; break-after: page; }
   .print-entry:last-child { page-break-after: auto; break-after: auto; }
@@ -732,6 +753,8 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
       <h2 class="fatal-title" id="fatalTitle">일기장을 열 수 없어요</h2>
       <p class="fatal-msg" id="fatalMsg"></p>
     </div>
+
+    <p class="maker-credit lock-credit">made by 박장호</p>
   </div>
 </div>
 
@@ -778,6 +801,7 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
         </div>
         <p class="side-note">브라우저 데이터를 지우면 기록도 사라져요. 가끔 백업해 두세요.</p>
       </div>
+      <p class="maker-credit side-credit">made by 박장호</p>
     </aside>
 
     <main class="main">
@@ -923,6 +947,8 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
             <li>인쇄/PDF는 모든 일기를 시간순으로 종이처럼 뽑아 줘요. 사진도 함께 인쇄돼요.</li>
           </ul>
         </div>
+
+        <p class="maker-credit settings-credit">made by 박장호</p>
       </section>
     </main>
   </div>
