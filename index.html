@@ -181,6 +181,35 @@ html[data-theme="dark"] .field input[type="text"] { background: rgba(0, 0, 0, .2
 }
 .lock-err { min-height: 20px; color: var(--danger); font-size: 13.5px; font-weight: 700; margin: 2px 0 8px; text-align: left; }
 .lock-foot { font-size: 12px; color: var(--ink-faint); margin: 14px 0 0; }
+/* 첫 화면 2탭: 새 일기장 만들기 / 기존 일기장 열기 */
+.first-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  margin: 0 0 18px; padding: 4px;
+  background: var(--chip); border: 1px solid var(--card-border); border-radius: 999px;
+}
+.first-tab {
+  min-height: 40px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent;
+  font-size: 13px; font-weight: 800; color: var(--ink-soft); letter-spacing: -.01em; white-space: nowrap;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.first-tab:hover { color: var(--ink); }
+.first-tab.active { background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 6px rgba(80, 50, 20, .18); }
+.open-lead {
+  margin: 0 0 14px; padding: 10px 12px; text-align: left;
+  font-size: 12.5px; line-height: 1.65; color: var(--ink-soft); word-break: keep-all;
+  background: var(--chip); border: 1px solid var(--card-border); border-radius: 10px;
+}
+.open-lead b { color: var(--ink); }
+.backup-pick {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 48px; padding: 0 14px; cursor: pointer;
+  border-radius: 10px; border: 1.5px dashed var(--card-border); background: var(--chip);
+  font-size: 14px; font-weight: 800; color: var(--ink);
+  transition: border-color .15s, color .15s;
+}
+.backup-pick:hover { border-color: var(--accent); color: var(--accent); }
+.backup-name { margin: 6px 2px 0; font-size: 12px; color: var(--ink-faint); word-break: break-all; }
+.backup-name.picked { color: var(--accent); font-weight: 700; }
 .fatal-title { font-family: var(--serif); font-size: 18px; margin: 4px 0 8px; }
 .fatal-msg { font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); text-align: left; margin: 0 0 8px; word-break: keep-all; }
 
@@ -712,6 +741,7 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   .tab.active { color: var(--accent); box-shadow: inset 0 2.5px 0 var(--accent); }
   .tab.active .tab-ico { opacity: 1; filter: none; }
   .toast { bottom: calc(var(--tab-h) + 16px + env(safe-area-inset-bottom)); }
+  .first-tab { min-height: 44px; }
   .cal-full .cal-day { min-height: 50px; }
   .modal-card { padding: 18px 16px 14px; }
   .settings-credit { display: flex; margin: 8px auto 2px; max-width: 210px; font-size: 12px; opacity: .8; }
@@ -775,6 +805,11 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
 
     <div class="lock-loading" id="lockLoading">잠금을 준비하는 중…</div>
 
+    <div class="first-tabs" id="firstTabs" role="tablist" aria-label="일기장 시작하기" hidden>
+      <button type="button" class="first-tab active" id="firstTabNew" role="tab" aria-selected="true" aria-controls="setupForm">새 일기장 만들기</button>
+      <button type="button" class="first-tab" id="firstTabOpen" role="tab" aria-selected="false" aria-controls="openBackupForm">기존 일기장 열기</button>
+    </div>
+
     <form id="setupForm" hidden novalidate>
       <label class="field">
         <span>새 비밀번호</span>
@@ -806,6 +841,26 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
       <p class="lock-err" id="unlockErr" role="alert"></p>
       <button class="primary-btn" type="submit" id="unlockBtn">열기</button>
       <p class="lock-foot">모든 기록은 이 기기 안에서 AES‑256으로 암호화되어 저장돼요.</p>
+    </form>
+
+    <form id="openBackupForm" hidden novalidate>
+      <p class="open-lead">같은 폰이라도 <b>피클 안 브라우저 · Safari · 홈 화면 앱</b>은 저장공간이 각각 따로예요. 전에 쓰던 곳에서 <b>설정 → 암호화 백업(.json)</b> 파일을 받아 아래에서 불러오면 기존 비밀번호로 바로 열 수 있어요.</p>
+      <div class="field">
+        <span>암호화 백업 파일 (.json)</span>
+        <label class="backup-pick" for="openBackupInput">📥 백업 파일 선택</label>
+        <input type="file" id="openBackupInput" accept=".json,application/json" class="vh">
+        <p class="backup-name" id="openBackupName">선택된 파일 없음</p>
+      </div>
+      <label class="field">
+        <span>기존 일기장 비밀번호</span>
+        <div class="pw-wrap">
+          <input type="password" id="openBackupPw" autocomplete="current-password" maxlength="128">
+          <button type="button" class="eye" data-eye="openBackupPw" aria-label="비밀번호 보기">보기</button>
+        </div>
+      </label>
+      <p class="lock-err" id="openBackupErr" role="alert"></p>
+      <button class="primary-btn" type="submit" id="openBackupBtn">일기장 열기</button>
+      <p class="lock-foot">백업 파일과 비밀번호는 이 기기 안에서만 열리고, 어디에도 전송되지 않아요.</p>
     </form>
 
     <div id="lockFatal" hidden>
@@ -1546,18 +1601,34 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   }
 
   /* ─────────── 잠금 화면 ─────────── */
+  function showFirstTab(tab) {
+    var isOpen = tab === 'open';
+    $('#firstTabNew').classList.toggle('active', !isOpen);
+    $('#firstTabNew').setAttribute('aria-selected', isOpen ? 'false' : 'true');
+    $('#firstTabOpen').classList.toggle('active', isOpen);
+    $('#firstTabOpen').setAttribute('aria-selected', isOpen ? 'true' : 'false');
+    $('#setupForm').hidden = isOpen;
+    $('#openBackupForm').hidden = !isOpen;
+    $('#setupErr').textContent = '';
+    $('#openBackupErr').textContent = '';
+    $('#lockSub').textContent = isOpen
+      ? '이미 쓰던 일기장이 있나요? 백업 파일과 비밀번호로 열어 보세요.'
+      : '처음 오셨네요. 이 일기장만의 비밀번호를 정해 주세요.';
+    if (!isOpen) setTimeout(function () { try { $('#setupPw').focus(); } catch (e) {} }, 60);
+  }
   function showLockScreen(mode) {
     state.unlocked = false;
     $('#app').hidden = true;
     $('#lockScreen').hidden = false;
     $('#lockLoading').hidden = true;
-    $('#setupForm').hidden = mode !== 'setup';
+    var isSetup = mode === 'setup';
+    $('#firstTabs').hidden = !isSetup;
+    $('#setupForm').hidden = !isSetup;
+    $('#openBackupForm').hidden = true;
     $('#unlockForm').hidden = mode !== 'unlock';
     $('#lockFatal').hidden = mode !== 'fatal';
-    if (mode === 'setup') {
-      $('#lockSub').textContent = '처음 오셨네요. 이 일기장만의 비밀번호를 정해 주세요.';
-      $('#setupErr').textContent = '';
-      setTimeout(function () { try { $('#setupPw').focus(); } catch (e) {} }, 60);
+    if (isSetup) {
+      showFirstTab('new');
     } else if (mode === 'unlock') {
       $('#lockSub').textContent = '일기장이 잠겨 있어요. 비밀번호를 입력해 열어 주세요.';
       $('#unlockErr').textContent = '';
@@ -1641,6 +1712,106 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
     }).then(function () {
       setBusy(btn, false, '열기');
     });
+  }
+
+  /* ─────────── 첫 화면: 기존 일기장(암호화 백업)으로 열기 ─────────── */
+  var openBackupFile = null;
+  function onOpenBackupPick() {
+    var inp = $('#openBackupInput');
+    openBackupFile = (inp.files && inp.files[0]) || null;
+    var label = $('#openBackupName');
+    label.textContent = openBackupFile ? openBackupFile.name : '선택된 파일 없음';
+    label.classList.toggle('picked', !!openBackupFile);
+    $('#openBackupErr').textContent = '';
+  }
+  function isBackupShape(data) {
+    if (!data || typeof data !== 'object') return false;
+    if (data.format !== 'secret-paper-diary-backup') return false;
+    var v = data.vault;
+    if (!v || !v.salt || !v.canary || !v.canary.iv || !v.canary.ct || !v.iterations) return false;
+    var it = Number(v.iterations);
+    if (!isFinite(it) || it < 1000 || it > 5000000) return false;
+    return Array.isArray(data.entries);
+  }
+  async function handleOpenBackup(ev) {
+    if (ev) ev.preventDefault();
+    var err = $('#openBackupErr');
+    err.textContent = '';
+    var inp = $('#openBackupInput');
+    var file = openBackupFile || (inp.files && inp.files[0]) || null;
+    if (!file) { err.textContent = '먼저 암호화 백업 파일(.json)을 선택해 주세요.'; return; }
+    var pw = $('#openBackupPw').value;
+    if (!pw) { err.textContent = '기존 일기장 비밀번호를 입력해 주세요.'; return; }
+    var btn = $('#openBackupBtn');
+    setBusy(btn, true, '일기장을 여는 중…');
+    try {
+      var data = null;
+      try {
+        data = JSON.parse(await file.text());
+      } catch (eRead) {
+        err.textContent = '백업 파일을 읽지 못했어요. 이 일기장의 암호화 백업(.json) 파일이 맞나요?';
+        return;
+      }
+      if (!isBackupShape(data)) {
+        err.textContent = '이 일기장의 암호화 백업(.json) 파일이 아니에요.';
+        return;
+      }
+      var v = data.vault;
+      var itB = Number(v.iterations);
+      var salt, canaryIv, canaryCt;
+      try {
+        salt = unb64(v.salt);
+        canaryIv = unb64(v.canary.iv);
+        canaryCt = unb64(v.canary.ct);
+      } catch (eB64) {
+        err.textContent = '백업 파일이 손상되었어요. 다시 내려받아 주세요.';
+        return;
+      }
+      var key = null;
+      try {
+        key = await deriveKey(pw, salt, itB);
+        var canaryText = await decText(key, canaryIv, canaryCt);
+        if (canaryText !== CANARY_TEXT) throw new Error('canary');
+      } catch (ePw) {
+        err.textContent = '비밀번호가 맞지 않아요. 백업을 만들 때 쓴 기존 비밀번호를 다시 확인해 주세요.';
+        shake($('#openBackupPw'));
+        try { $('#openBackupPw').select(); } catch (eSel) {}
+        return;
+      }
+      var vault = { v: 1, salt: salt, iterations: itB, canary: { iv: canaryIv, ct: canaryCt }, createdAt: v.createdAt || new Date().toISOString() };
+      var ops = [
+        { type: 'clear', store: 'entries' },
+        { type: 'clear', store: 'photos' },
+        { type: 'put', store: 'meta', key: 'vault', value: vault }
+      ];
+      data.entries.forEach(function (row) {
+        if (!row || typeof row.id !== 'string' || !row.iv || !row.ct) return;
+        try {
+          ops.push({ type: 'put', store: 'entries', value: { id: row.id, iv: unb64(row.iv), ct: unb64(row.ct) } });
+        } catch (eRow) { console.warn('skip backup entry row', eRow); }
+      });
+      (Array.isArray(data.photos) ? data.photos : []).forEach(function (row) {
+        if (!row || typeof row.id !== 'string' || !row.iv || !row.ct) return;
+        try {
+          ops.push({ type: 'put', store: 'photos', value: { id: row.id, iv: unb64(row.iv), ct: unb64(row.ct) } });
+        } catch (eRow2) { console.warn('skip backup photo row', eRow2); }
+      });
+      await bulkWrite(ops);
+      state.vault = vault;
+      state.key = key;
+      openBackupFile = null;
+      $('#openBackupPw').value = '';
+      inp.value = '';
+      $('#openBackupName').textContent = '선택된 파일 없음';
+      $('#openBackupName').classList.remove('picked');
+      await enterApp();
+      toast('백업에서 일기장을 열었어요 · 일기 ' + state.entries.size + '편');
+    } catch (ex) {
+      console.warn(ex);
+      err.textContent = '일기장을 열지 못했어요: ' + (ex && ex.message ? ex.message : ex);
+    } finally {
+      setBusy(btn, false, '일기장 열기');
+    }
   }
 
   function revokeAllPhotoURLs() {
@@ -2715,6 +2886,10 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
     /* 잠금 화면 */
     $('#setupForm').addEventListener('submit', handleSetup);
     $('#unlockForm').addEventListener('submit', handleUnlock);
+    $('#firstTabNew').addEventListener('click', function () { showFirstTab('new'); });
+    $('#firstTabOpen').addEventListener('click', function () { showFirstTab('open'); });
+    $('#openBackupForm').addEventListener('submit', handleOpenBackup);
+    $('#openBackupInput').addEventListener('change', onOpenBackupPick);
     $$('.eye').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var inp = $('#' + btn.getAttribute('data-eye'));
