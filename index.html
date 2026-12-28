@@ -44,6 +44,14 @@
   --tab-h: 60px;
   --serif: "Nanum Myeongjo", "Noto Serif KR", "AppleMyungjo", "Batang", "Times New Roman", "Apple SD Gothic Neo", Georgia, serif;
   --sans: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Noto Sans CJK KR", "Pretendard", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* 일기 글씨체 — JS applyFont()가 선택한 프리셋 값으로 덮어씀 (기본: 기본 노트) */
+  --diary-font: var(--sans);
+  --diary-weight: 400;
+  --diary-ls: .01em;
+  --diary-size: 16px;
+  --diary-title-weight: 800;
+  --diary-title-ls: -.01em;
+  --diary-title-size: 27px;
 }
 
 html[data-theme="dark"] {
@@ -369,13 +377,30 @@ input[type="date"].date-input:hover { border-color: var(--card-border); }
 .save-state.saved { color: var(--ok); }
 .save-state.saving { color: var(--accent-2); }
 .save-state.unsaved { color: var(--ink-faint); }
+.entry-tools { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.font-quick {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 38px; padding: 0 6px 0 10px;
+  border: 1.5px solid var(--card-border); border-radius: 999px;
+  background: var(--chip); color: var(--ink);
+  transition: border-color .15s, box-shadow .15s;
+}
+.font-quick:hover { border-color: var(--accent); }
+.font-quick:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139, 94, 52, .14); }
+.font-quick-ico { font-family: var(--diary-font); font-weight: var(--diary-title-weight); font-size: 15px; line-height: 1; color: var(--accent); }
+.font-quick select {
+  border: 0; background: transparent; outline: none; cursor: pointer;
+  font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--ink-soft);
+  min-height: 34px; padding: 0 2px; max-width: 124px;
+}
+.font-quick select:focus-visible { outline: none; }
 .title-input {
   display: block; width: 100%; border: 0; border-bottom: 2px solid var(--rule);
-  background: transparent; outline: none; font-family: var(--serif);
-  font-size: 27px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35;
+  background: transparent; outline: none; font-family: var(--diary-font);
+  font-size: var(--diary-title-size); font-weight: var(--diary-title-weight); letter-spacing: var(--diary-title-ls); line-height: 1.35;
   padding: 6px 2px 10px; margin: 2px 0 14px; color: var(--ink);
 }
-.title-input::placeholder { color: var(--ink-faint); font-weight: 700; opacity: .72; }
+.title-input::placeholder { color: var(--ink-faint); font-weight: inherit; opacity: .72; }
 .picker-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
 .picker-label { flex: none; width: 34px; font-size: 12.5px; font-weight: 800; color: var(--ink-faint); letter-spacing: .04em; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -405,7 +430,7 @@ input[type="date"].date-input:hover { border-color: var(--card-border); }
     var(--rule) var(--line-h)
   );
   line-height: var(--line-h);
-  font-size: 16px; font-family: var(--sans); letter-spacing: .01em; color: var(--ink);
+  font-size: var(--diary-size); font-family: var(--diary-font); font-weight: var(--diary-weight); letter-spacing: var(--diary-ls); color: var(--ink);
   min-height: calc(var(--line-h) * 8);
   caret-color: var(--accent);
 }
@@ -477,9 +502,9 @@ input[type="date"].date-input:hover { border-color: var(--card-border); }
 .result-card:hover { border-color: var(--accent); transform: translateY(-1px); }
 .result-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-soft); font-weight: 700; margin-bottom: 4px; }
 .result-top .rdate { font-family: var(--serif); font-weight: 800; color: var(--accent); font-size: 13.5px; }
-.result-title { margin: 0 0 4px; font-family: var(--serif); font-size: 17.5px; font-weight: 800; line-height: 1.35; word-break: break-word; }
+.result-title { margin: 0 0 4px; font-family: var(--diary-font); font-size: 17.5px; font-weight: var(--diary-title-weight); letter-spacing: var(--diary-title-ls); line-height: 1.35; word-break: break-word; }
 .result-title .no-title, .result-snippet .no-body { color: var(--ink-faint); font-weight: 600; }
-.result-snippet { margin: 0 0 6px; font-size: 14px; line-height: 1.6; color: var(--ink-soft); word-break: break-word; }
+.result-snippet { margin: 0 0 6px; font-family: var(--diary-font); font-size: 14px; font-weight: var(--diary-weight); letter-spacing: var(--diary-ls); line-height: 1.6; color: var(--ink-soft); word-break: break-word; }
 .result-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 mark { background: #f2d17e; color: #3a2a10; border-radius: 3px; padding: 0 2px; }
 html[data-theme="dark"] mark { background: #8a6a2f; color: #fff3d6; }
@@ -499,7 +524,7 @@ html[data-theme="dark"] mark { background: #8a6a2f; color: #fff3d6; }
 .month-item .mi-date small { display: block; font-family: var(--sans); font-size: 10.5px; font-weight: 700; color: var(--ink-faint); }
 .month-item .mi-emo { flex: none; font-size: 17px; }
 .month-item .mi-body { flex: 1; min-width: 0; }
-.month-item .mi-title { display: block; font-weight: 800; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.month-item .mi-title { display: block; font-family: var(--diary-font); font-weight: var(--diary-title-weight); letter-spacing: var(--diary-title-ls); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .month-item .mi-sub { display: block; font-size: 12px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .month-item .mi-photo { flex: none; font-size: 12px; color: var(--ink-faint); font-weight: 700; }
 
@@ -548,6 +573,36 @@ select.sel {
 .help-list { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.8; color: var(--ink-soft); word-break: keep-all; }
 .help-list li { margin-bottom: 4px; }
 .help-list b { color: var(--ink); }
+
+/* ───────── 글씨체 10종 카드 ───────── */
+.h-badge {
+  font-family: var(--sans); font-size: 11.5px; font-weight: 800; letter-spacing: .02em;
+  color: var(--accent); background: var(--chip); border: 1px solid var(--card-border);
+  border-radius: 999px; padding: 2px 8px; line-height: 1.5;
+}
+.font-lead { margin: -4px 0 12px; font-size: 12.5px; line-height: 1.6; color: var(--ink-faint); word-break: keep-all; }
+.font-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 8px; }
+.font-opt {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  min-height: 68px; padding: 10px 12px;
+  border-radius: 12px; border: 1.5px solid var(--card-border); background: var(--chip); color: var(--ink);
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.font-opt:hover { border-color: var(--accent); }
+.font-opt.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(139, 94, 52, .18); background: rgba(139, 94, 52, .10); }
+html[data-theme="dark"] .font-opt.active { box-shadow: 0 0 0 2px rgba(214, 168, 108, .25); background: rgba(214, 168, 108, .10); }
+.fo-mark {
+  flex: none; width: 36px; height: 44px; display: grid; place-items: center;
+  border-radius: 5px 8px 8px 5px; border: 1px solid var(--card-border);
+  background: var(--paper); font-size: 19px; line-height: 1; color: var(--ink);
+  box-shadow: inset 3px 0 0 rgba(80, 50, 20, .12);
+}
+.fo-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fo-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.fo-name { font-family: var(--sans); font-size: 12.5px; font-weight: 800; color: var(--ink-soft); letter-spacing: .01em; }
+.fo-hint { font-family: var(--sans); font-size: 11px; font-weight: 600; color: var(--ink-faint); }
+.font-opt.active .fo-name { color: var(--accent); }
+.fo-sample { color: var(--ink); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ───────── 뷰 전환 ───────── */
 .view { display: none; }
@@ -626,7 +681,11 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   .paper::before { width: 16px; }
   .paper::after { left: 8px; top: 10px; bottom: 10px; }
   .lined-wrap::before { left: -17px; }
-  .title-input { font-size: 22px; }
+  .title-input { font-size: calc(var(--diary-title-size) - 5px); }
+  .lined { font-size: max(16px, var(--diary-size)); }
+  .entry-tools { gap: 6px; }
+  .font-quick { min-height: 44px; padding: 0 6px 0 10px; }
+  .font-quick select { min-height: 40px; font-size: 14px; }
   .tag-input { font-size: 16px; }
   input[type="date"].date-input { font-size: 15px; }
   .chip { min-height: 44px; padding: 0 13px; }
@@ -697,9 +756,9 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   .print-entry { padding: 0 0 14mm; page-break-after: always; break-after: page; }
   .print-entry:last-child { page-break-after: auto; break-after: auto; }
   .pe-date { font-family: var(--sans); font-size: 10.5pt; color: #6a5d4b; border-bottom: 1px solid #c9b992; padding-bottom: 4px; margin-bottom: 8px; letter-spacing: .02em; }
-  .pe-title { font-size: 19pt; margin: 0 0 8px; line-height: 1.3; }
+  .pe-title { font-family: var(--diary-font); font-size: 19pt; font-weight: var(--diary-title-weight); letter-spacing: var(--diary-title-ls); margin: 0 0 8px; line-height: 1.3; }
   .pe-tags { font-family: var(--sans); font-size: 9.5pt; color: #8b5e34; margin-bottom: 10px; }
-  .pe-body { font-size: 11.5pt; line-height: 1.95; white-space: normal; word-break: break-word; }
+  .pe-body { font-family: var(--diary-font); font-size: 11.5pt; font-weight: var(--diary-weight); letter-spacing: var(--diary-ls); line-height: 1.95; white-space: normal; word-break: break-word; }
   .pe-photos { display: flex; flex-wrap: wrap; gap: 6mm; margin-top: 8mm; }
   .pe-photos img { max-width: 46%; max-height: 70mm; object-fit: contain; border: 1px solid #d8cbb0; }
 }
@@ -816,7 +875,13 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
               <span class="date-weekday" id="dateWeekday"></span>
               <button type="button" class="today-chip" id="todayBtn">오늘</button>
             </div>
-            <span class="save-state" id="saveState"></span>
+            <div class="entry-tools">
+              <label class="font-quick" title="글씨체 바꾸기">
+                <span class="font-quick-ico" aria-hidden="true">가</span>
+                <select id="fontQuickSel" aria-label="글씨체 바꾸기"></select>
+              </label>
+              <span class="save-state" id="saveState"></span>
+            </div>
           </div>
 
           <input type="text" class="title-input" id="titleInput" placeholder="제목 (없어도 괜찮아요)" maxlength="120" aria-label="제목" autocomplete="off">
@@ -918,6 +983,12 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
             <button type="button" class="theme-opt" data-theme="light"><span class="theme-swatch light"></span><span><b>밝은 종이</b><small>낮에 쓰기 좋은 미색 한지</small></span></button>
             <button type="button" class="theme-opt" data-theme="dark"><span class="theme-swatch dark"></span><span><b>어두운 양피지</b><small>밤에 눈이 편한 다크 노트</small></span></button>
           </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>✒️ 글씨체 <small class="h-badge">10종</small></h3>
+          <p class="font-lead">일기 제목과 본문에 쓰이는 글씨예요. 누르면 바로 바뀌고, 다음에도 이 글씨로 열려요.</p>
+          <div class="font-options" id="fontOptions" role="radiogroup" aria-label="글씨체 10종"></div>
         </div>
 
         <div class="settings-card">
@@ -1063,6 +1134,44 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   MOODS.forEach(function (m) { MOOD_BY_ID[m.id] = m; });
   var WEATHER_BY_ID = {};
   WEATHERS.forEach(function (w) { WEATHER_BY_ID[w.id] = w; });
+
+  /* 글씨체 10종 — 모두 OS/브라우저 내장 폰트 스택만 사용 (외부 폰트 다운로드 없음) */
+  var FONTS = [
+    { id: 'basic', name: '기본 노트', hint: '깔끔한 산세리프',
+      font: '"Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Noto Sans CJK KR", Pretendard, system-ui, -apple-system, "Segoe UI", sans-serif',
+      weight: 400, ls: '.01em', size: '16px', titleWeight: 800, titleLs: '-.01em', titleSize: '27px' },
+    { id: 'batang', name: '바탕 명조', hint: '따뜻한 책·종이 명조',
+      font: '"Nanum Myeongjo", "Noto Serif KR", "AppleMyungjo", Batang, "BatangChe", "Times New Roman", Georgia, serif',
+      weight: 400, ls: '.01em', size: '16px', titleWeight: 800, titleLs: '0em', titleSize: '27px' },
+    { id: 'gungsuh', name: '궁서 붓글씨', hint: '고전 붓글씨 감성',
+      font: 'Gungsuh, GungsuhChe, "Nanum Myeongjo", Batang, "AppleMyungjo", serif',
+      weight: 400, ls: '.02em', size: '16.5px', titleWeight: 700, titleLs: '.02em', titleSize: '27px' },
+    { id: 'hand', name: '손글씨 느낌', hint: '손으로 쓴 듯한 느낌',
+      font: '"Bradley Hand", "Segoe Script", "Segoe Print", Noteworthy, "Nanum Pen Script", "Kyobo Hand", "Apple SD Gothic Neo", "Malgun Gothic", cursive',
+      weight: 500, ls: '.02em', size: '16.5px', titleWeight: 700, titleLs: '.01em', titleSize: '28px' },
+    { id: 'mono', name: '타자기 모노', hint: '타자기·코드 모노',
+      font: 'D2Coding, "JetBrains Mono", "Nanum Gothic Coding", Menlo, Consolas, "Courier New", "Apple SD Gothic Neo", "Malgun Gothic", monospace',
+      weight: 400, ls: '-.01em', size: '15px', titleWeight: 700, titleLs: '-.02em', titleSize: '25px' },
+    { id: 'round', name: '부드러운 라운드', hint: '동글동글 부드러운',
+      font: 'Jua, "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+      weight: 500, ls: '.015em', size: '16.5px', titleWeight: 800, titleLs: '0em', titleSize: '27px' },
+    { id: 'bold', name: '두꺼운 헤드라인', hint: '굵고 선명한 헤드라인',
+      font: '"Arial Black", "Helvetica Neue", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+      weight: 700, ls: '-.01em', size: '15.5px', titleWeight: 900, titleLs: '-.025em', titleSize: '28px' },
+    { id: 'novel', name: '신문·소설 세리프', hint: '신문·소설 같은 세리프',
+      font: 'Georgia, "Times New Roman", "Nanum Myeongjo", "Noto Serif KR", Batang, "AppleMyungjo", serif',
+      weight: 400, ls: '-.005em', size: '16px', titleWeight: 800, titleLs: '-.015em', titleSize: '27px' },
+    { id: 'slim', name: '미니멀 슬림', hint: '가볍고 넓은 자간',
+      font: '"Helvetica Neue", "Segoe UI Light", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+      weight: 300, ls: '.07em', size: '15.5px', titleWeight: 300, titleLs: '.05em', titleSize: '25px' },
+    { id: 'poetic', name: '감성 일기체', hint: '부드러운 감성 일기체',
+      font: 'Palatino, "Palatino Linotype", Baskerville, "Iowan Old Style", "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", Batang, serif',
+      weight: 400, ls: '.02em', size: '16.5px', titleWeight: 700, titleLs: '.01em', titleSize: '26px' }
+  ];
+  var FONT_BY_ID = {};
+  FONTS.forEach(function (f) { FONT_BY_ID[f.id] = f; });
+  var DEFAULT_FONT = 'basic';
+  var FONT_SAMPLE = '오늘 하루를 조용히 기록해 보세요';
 
   /* ─────────── DOM 헬퍼 ─────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1257,7 +1366,7 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
     viewMonth: startOfMonth(new Date()),
     selectedDate: todayStr(),
     search: { q: '', moods: new Set(), weathers: new Set() },
-    settings: { theme: 'light', autoLock: 15, lockOnHide: false },
+    settings: { theme: 'light', autoLock: 15, lockOnHide: false, font: DEFAULT_FONT },
     dirty: false,
     saving: false,
     saveTimer: null,
@@ -1279,6 +1388,7 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
       var al = Number(stored.autoLock);
       if (al === 0 || al === 5 || al === 15 || al === 30) state.settings.autoLock = al;
       state.settings.lockOnHide = !!stored.lockOnHide;
+      if (stored.font && FONT_BY_ID[stored.font]) state.settings.font = stored.font;
     }
   }
   function saveSettings() {
@@ -1305,6 +1415,90 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
     applyTheme();
   }
   function toggleTheme() { setTheme(state.settings.theme === 'dark' ? 'light' : 'dark'); }
+
+  /* ─────────── 글씨체 (비민감 UI 설정, 일기 데이터와 무관) ─────────── */
+  function buildFontUI() {
+    var box = $('#fontOptions');
+    if (box) {
+      box.innerHTML = '';
+      FONTS.forEach(function (f) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'font-opt';
+        b.setAttribute('data-font', f.id);
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', 'false');
+        b.setAttribute('aria-label', f.name + ' 글씨체 — ' + f.hint);
+        var mark = document.createElement('span');
+        mark.className = 'fo-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = '가';
+        mark.style.fontFamily = f.font;
+        mark.style.fontWeight = String(f.titleWeight);
+        mark.style.letterSpacing = f.titleLs;
+        var body = document.createElement('span');
+        body.className = 'fo-body';
+        var top = document.createElement('span');
+        top.className = 'fo-top';
+        var name = document.createElement('span');
+        name.className = 'fo-name';
+        name.textContent = f.name;
+        var hint = document.createElement('span');
+        hint.className = 'fo-hint';
+        hint.textContent = f.hint;
+        top.appendChild(name);
+        top.appendChild(hint);
+        var sample = document.createElement('span');
+        sample.className = 'fo-sample';
+        sample.textContent = FONT_SAMPLE;
+        sample.style.fontFamily = f.font;
+        sample.style.fontWeight = String(f.weight);
+        sample.style.letterSpacing = f.ls;
+        sample.style.fontSize = f.size;
+        body.appendChild(top);
+        body.appendChild(sample);
+        b.appendChild(mark);
+        b.appendChild(body);
+        box.appendChild(b);
+      });
+    }
+    var q = $('#fontQuickSel');
+    if (q) {
+      q.innerHTML = '';
+      FONTS.forEach(function (f) {
+        var o = document.createElement('option');
+        o.value = f.id;
+        o.textContent = f.name;
+        o.style.fontFamily = f.font;
+        q.appendChild(o);
+      });
+    }
+  }
+  function applyFont() {
+    var f = FONT_BY_ID[state.settings.font] || FONT_BY_ID[DEFAULT_FONT];
+    document.documentElement.setAttribute('data-font', f.id);
+    var rs = document.documentElement.style;
+    rs.setProperty('--diary-font', f.font);
+    rs.setProperty('--diary-weight', String(f.weight));
+    rs.setProperty('--diary-ls', f.ls);
+    rs.setProperty('--diary-size', f.size);
+    rs.setProperty('--diary-title-weight', String(f.titleWeight));
+    rs.setProperty('--diary-title-ls', f.titleLs);
+    rs.setProperty('--diary-title-size', f.titleSize);
+    $$('#fontOptions .font-opt').forEach(function (b) {
+      var on = b.getAttribute('data-font') === f.id;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var q = $('#fontQuickSel');
+    if (q && q.value !== f.id) q.value = f.id;
+  }
+  function setFont(id) {
+    if (!FONT_BY_ID[id]) return;
+    state.settings.font = id;
+    saveSettings();
+    applyFont();
+  }
 
   /* ─────────── 작은 UI 도우미 ─────────── */
   var toastTimer = null;
@@ -2483,6 +2677,7 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
     $$('#themeOptions .theme-opt').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-theme') === state.settings.theme);
     });
+    applyFont();
   }
   function renderAll() {
     renderCalendars();
@@ -2662,6 +2857,11 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
       var b = ev.target.closest ? ev.target.closest('.theme-opt') : null;
       if (b) setTheme(b.getAttribute('data-theme'));
     });
+    $('#fontOptions').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('.font-opt') : null;
+      if (b) setFont(b.getAttribute('data-font'));
+    });
+    $('#fontQuickSel').addEventListener('change', function () { setFont(this.value); });
     $('#exportJsonBtn').addEventListener('click', exportEncryptedBackup);
     $('#exportTxtBtn').addEventListener('click', askPlainExport);
     $('#printBtn').addEventListener('click', printAll);
@@ -2752,6 +2952,8 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
   function boot() {
     loadSettings();
     applyTheme();
+    buildFontUI();
+    applyFont();
     buildFilterChips();
     bindEvents();
     startIdleWatch();
