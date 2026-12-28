@@ -749,6 +749,8 @@ html[data-theme="dark"] .toast { background: #f0e6d3; color: #241d14; }
 
 @media (min-width: 960px) {
   .paper { min-height: calc(100vh - 140px); }
+  /* 내용이 창 높이보다 길 때는 사이드바 안에서 스크롤해서 맨 아래(백업·만든이 표기)까지 닿게 */
+  .sidebar { max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
